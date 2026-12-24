@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raaid Azzam | Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="home">
+  <div class="tv">
+    <div class="bezel">
+      <div class="screen">
+        <h1 id="name"></h1>
+        <nav id="menu" aria-label="Channels"></nav>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="grille" aria-hidden="true"></div>
+      <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="keys"><button id="prev" aria-label="Previous channel">&#9664;</button><button id="next" aria-label="Next channel">&#9654;</button></div>
+      <div class="knobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</div>
+<div id="page" hidden>
+  <header class="top"><a href="#">Back to the TV</a><nav id="nav" aria-label="Channels"></nav></header>
+  <main id="views"></main>
+</div>
+<div id="static" aria-hidden="true"></div>
+<dialog id="viewer" aria-labelledby="vtitle">
+  <div class="bar"><h3 id="vtitle"></h3><a id="dl" download>Download</a><button id="close">Close</button></div>
+  <div id="stage"></div>
+</dialog>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
