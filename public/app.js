@@ -9,7 +9,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 $("name").append(...S.name.split(" ").map(w => el("span", { textContent: w + " " })));
 for (const c of S.channels) {
-  $("menu").append(el("a", { href: "#" + c.id, textContent: c.title }));
+  $("menu").append(el("a", { href: "#" + c.id }, el("b", { textContent: S.channels.indexOf(c) + 1 }), c.title));
   $("nav").append(el("a", { href: "#" + c.id, textContent: c.title }));
   $("views").append(el("article", { id: "view-" + c.id, hidden: true }, el("h2", { textContent: c.title, tabIndex: -1 })));
 }
@@ -20,10 +20,16 @@ if (about) {
     S.linkedin && [S.linkedin, "LinkedIn"],
     S.phone && ["tel:" + S.phone.replace(/\s/g, ""), S.phone]
   ].filter(Boolean);
-  about.append(el("p", { className: "lead", textContent: S.intro }),
-    el("ul", { className: "xp" }, ...S.experience.map(([role, when, what]) =>
-      el("li", {}, el("h3", { textContent: role }), el("small", { textContent: when }), el("p", { textContent: what })))),
+  about.append(...S.about.map(([heading, paras]) => el("section", {}, el("h3", { textContent: heading }),
+      ...paras.map(t => el("p", { className: "story", textContent: t })))),
     el("div", { className: "contact" }, ...contacts.map(([href, t]) => el("a", { href, textContent: t }))));
+}
+
+if (about && S.resume) about.querySelector("h2").after(el("a", { className: "resume", href: S.resume, download: "Raaid-Azzam-resume.pdf", textContent: "Download resume" }));
+for (const k of S.cases || []) {
+  const parts = [["The problem", k.problem], ["What I did", k.did], ["What I concluded", k.found]].filter(x => x[1]);
+  $("view-" + k.channel)?.append(el("details", { className: "case" }, el("summary", { textContent: k.title }),
+    ...parts.flatMap(([h, t]) => [el("h4", { textContent: h }), el("p", { textContent: t })])));
 }
 
 /* scripts loaded only when a preview needs them */
@@ -89,8 +95,8 @@ fetch("files.json", { cache: "no-store" }).then(r => r.json()).then(all => {
   const used = S.channels.flatMap(c => c.folders);
   const extra = Object.keys(all).filter(d => !used.includes(d));
   for (const c of S.channels) {
-    // folders you add later appear under Strategy
-    const dirs = [...c.folders, ...(c.id === "strategy" ? extra : [])].filter(d => all[d]);
+    // folders you add later appear under Other documents
+    const dirs = [...c.folders, ...(c.id === "documents" ? extra : [])].filter(d => all[d]);
     for (const dir of dirs) {
       const files = all[dir], sec = el("section", {});
       if (dirs.length > 1) sec.append(el("h3", { textContent: S.folders[dir] || nice(dir) }));
@@ -152,12 +158,49 @@ async function show(dir, f) {
   } catch { if (mine === turn) note("The preview did not load. Use Download to open the file."); }
 }
 
+/* sound: a click and a burst of static, made in the browser */
+let audio, muted = false;
+try { muted = localStorage.getItem("muted") === "1"; } catch {}
+const label = () => { $("mute").textContent = muted ? "Sound off" : "Sound on"; $("mute").ariaPressed = String(muted); };
+$("mute").onclick = () => { muted = !muted; try { localStorage.setItem("muted", muted ? "1" : "0"); } catch {} label(); };
+label();
+function zap() {
+  if (muted || !navigator.userActivation?.hasBeenActive) return;
+  try {
+    audio ||= new AudioContext(); audio.resume();
+    const len = audio.sampleRate * .22 | 0, buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (i < 300 ? .5 : .09 * (1 - i / len));
+    const src = audio.createBufferSource(); src.buffer = buf; src.connect(audio.destination); src.start();
+  } catch {}
+}
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $("viewer").open) return;
+  const c = S.channels[Number(e.key) - 1];
+  if (c) location.hash = c.id;
+});
+
+/* what the screen shows while you point at a channel */
+let listing = {};
+fetch("files.json", { cache: "no-store" }).then(r => r.json()).then(all => listing = all).catch(() => {});
+S.channels.forEach((c, i) => {
+  const a = $("menu").children[i];
+  const on = () => {
+    $("osd").textContent = "CH " + (i + 1);
+    const dir = c.folders.find(d => (listing[d] || []).some(isImg));
+    $("preview").style.backgroundImage = dir ? `url("${url(dir, listing[dir].find(isImg)).replace(/"/g, "%22")}")` : "none";
+  };
+  const off = () => { $("osd").textContent = ""; $("preview").style.backgroundImage = "none"; };
+  a.addEventListener("pointerenter", on); a.addEventListener("focus", on);
+  a.addEventListener("pointerleave", off); a.addEventListener("blur", off);
+});
+
 /* channels */
 let current = "";
 function tune() {
   const id = location.hash.slice(1);
   const found = S.channels.find(c => c.id === id);
   const next = found ? id : "";
+  if (next !== current) zap();
   if (next !== current && !still) {
     const s = $("static"); s.classList.remove("on"); void s.offsetWidth; s.classList.add("on");
   }

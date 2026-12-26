@@ -7,12 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Strategy, financial modelling and design work by Raaid Azzam.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Raaid Azzam | Portfolio">
+<meta property="og:description" content="Strategy, financial modelling and design work.">
+<meta property="og:image" content="__SITE__/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div id="home">
   <div class="tv">
     <div class="bezel">
       <div class="screen">
+        <div id="preview" aria-hidden="true"></div>
+        <span id="osd" aria-hidden="true"></span>
         <h1 id="name"></h1>
         <nav id="menu" aria-label="Channels"></nav>
       </div>
@@ -29,6 +39,7 @@
   <header class="top"><a href="#">Back to the TV</a><nav id="nav" aria-label="Channels"></nav></header>
   <main id="views"></main>
 </div>
+<button id="mute">Sound on</button>
 <div id="static" aria-hidden="true"></div>
 <dialog id="viewer" aria-labelledby="vtitle">
   <div class="bar"><h3 id="vtitle"></h3><a id="dl" download>Download</a><button id="close">Close</button></div>
